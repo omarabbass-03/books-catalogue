@@ -15,7 +15,7 @@ style.textContent = italicCss + kitCss + css; // font imports must come first
 document.head.append(style);
 
 const SKELETON_COUNT = 10;
-
+const homeLink = document.querySelector('#home-link');
 const form = document.querySelector('#search-form');
 const input = document.querySelector('#search-input');
 const statusText = document.querySelector('#status');
@@ -151,6 +151,17 @@ function searchNow() {
   handleSearch();
 }
 
+// Back to the shelf, without reloading the page
+function goHome() {
+  liveSearch.cancel();
+  controller?.abort();
+  input.value = '';
+  setBooks([]);
+  statusText.textContent = '';
+  shelf.hidden = false;
+  window.scrollTo({ top: 0 });
+}
+
 // Theme
 function applyTheme() {
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
@@ -160,6 +171,12 @@ function applyTheme() {
 }
 
 // Events
+homeLink.addEventListener('click', (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return; // let it open in a new tab
+  event.preventDefault();
+  goHome();
+});
+
 input.addEventListener('input', liveSearch);
 authorSelect.addEventListener('change', renderResults);
 

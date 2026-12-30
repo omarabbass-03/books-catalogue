@@ -6,13 +6,29 @@
     <meta name="description" content="Search for books and save your favorites." />
     <title>The Library</title>
     <link rel="icon" type="image/svg+xml" href="/src/assets/icons/favicon.svg" />
+        <!-- The CSS arrives with the JavaScript, so hide the page until it's ready -->
+    <style>
+      html {
+        background: #f7f4ef;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        html {
+          background: #1d1815;
+        }
+      }
+
+      body {
+        visibility: hidden;
+      }
+    </style>
   </head>
   <body>
     <a class="skip-link" href="#search-input">Skip to search</a>
 
     <header class="masthead">
       <div class="container masthead-inner">
-        <a class="wordmark" href="./">
+        <a id="home-link" class="wordmark" href="./">
           <span class="wordmark-icon">
             <img src="/src/assets/icons/book.svg" alt="" width="20" height="20" />
           </span>
