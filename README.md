@@ -4,10 +4,6 @@ A small web app for searching books and saving favorites. It is built with plain
 
 **Live demo:** https://bookscatalogue.vercel.app/
 
-## Task
-
-[Simple books catalogue](https://drive.google.com/file/d/1swszcMU9rF_-zRJaA2VchPuU_d7yrAbs/view?usp=sharing)
-
 ## How to run the app
 
 You need [Node.js](https://nodejs.org/) 20.19+ or 22.12+.
