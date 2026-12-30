@@ -1,6 +1,8 @@
+import italicCss from './styles/italic.css?inline';
+import kitCss from './styles/kit.css?inline';
 import css from './styles/main.css?inline';
 import { searchBooks } from './api/books.js';
-import { createBookCard, createSkeletonCard, setFavoriteButton } from './components/bookCard.js';
+import { createBookCard, createSkeletonCard, setFavoriteState } from './components/bookCard.js';
 import { renderFavorites } from './components/favorites.js';
 import { debounce } from './utils/debounce.js';
 import { loadFavorites, saveFavorites } from './utils/storage.js';
@@ -9,7 +11,7 @@ import moonIcon from './assets/icons/moon.svg';
 import sunIcon from './assets/icons/sun.svg';
 
 const style = document.createElement('style');
-style.textContent = css;
+style.textContent = italicCss + kitCss + css; // font imports must come first
 document.head.append(style);
 
 const SKELETON_COUNT = 10;
@@ -21,7 +23,8 @@ const shelf = document.querySelector('#shelf');
 const results = document.querySelector('#results');
 const favoritesTitle = document.querySelector('#favorites-title');
 const favoritesList = document.querySelector('#favorites-list');
-const favoritesCounts = document.querySelectorAll('[data-favorites-count]');
+const favoritesCount = document.querySelector('#favorites-count');
+const favoritesSummary = document.querySelector('#favorites-summary');
 const authorFilter = document.querySelector('#author-filter');
 const authorSelect = document.querySelector('#author-select');
 const themeToggle = document.querySelector('#theme-toggle');
@@ -44,27 +47,31 @@ function toggleFavorite(book) {
     : [...favorites, book];
 
   saveFavorites(favorites);
-  updateFavoriteButtons();
+  updateCards();
   updateFavorites();
 }
 
-// The clicked "Remove" button disappears, so keyboard focus moves to the heading
+// The clicked heart disappears, so keyboard focus moves to the heading
 function removeFromList(book) {
   toggleFavorite(book);
   favoritesTitle.focus({ preventScroll: true });
 }
 
-function updateFavoriteButtons() {
-  results.querySelectorAll('.favorite-button').forEach((button) => {
-    setFavoriteButton(button, isFavorite({ key: button.dataset.key }));
+// Updates hearts and buttons without redrawing the cards
+function updateCards() {
+  results.querySelectorAll('.book-card').forEach((card) => {
+    setFavoriteState(card, isFavorite({ key: card.dataset.key }));
   });
+}
+
+function countBooks(count) {
+  return `${count} ${count === 1 ? 'book' : 'books'}`;
 }
 
 function updateFavorites() {
   renderFavorites(favoritesList, favorites, removeFromList);
-  favoritesCounts.forEach((count) => {
-    count.textContent = favorites.length;
-  });
+  favoritesCount.textContent = favorites.length;
+  favoritesSummary.textContent = `${countBooks(favorites.length)} saved`;
 }
 
 // Results
@@ -80,8 +87,7 @@ function renderResults() {
   results.replaceChildren(...cards);
 
   if (visibleBooks.length) {
-    const noun = visibleBooks.length === 1 ? 'book' : 'books';
-    statusText.textContent = `Showing ${visibleBooks.length} ${noun}`;
+    statusText.textContent = `Showing ${countBooks(visibleBooks.length)}`;
   }
 }
 
@@ -166,8 +172,8 @@ shelf.addEventListener('click', (event) => {
   const spine = event.target.closest('.spine');
   if (!spine) return;
   input.value = spine.textContent;
-  input.focus({ preventScroll: true }); // the shelf is about to be hidden
   searchNow();
+  input.focus(); // the clicked spine is now hidden
 });
 
 themeToggle.addEventListener('click', () => {

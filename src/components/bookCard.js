@@ -1,4 +1,6 @@
 import { createBookCover } from './bookCover.js';
+import heartIcon from '../assets/icons/heart.svg';
+import heartFilledIcon from '../assets/icons/heart-filled.svg';
 
 // Year, plus the average rating when Open Library has one
 function createDetails(book) {
@@ -21,16 +23,40 @@ function createDetails(book) {
   return details;
 }
 
-// Updates a card button without rebuilding the card
-export function setFavoriteButton(button, isFavorite) {
-  button.textContent = isFavorite ? 'Remove from Favorites' : 'Add to Favorites';
-  button.classList.toggle('is-saved', isFavorite);
+// Updates the heart without rebuilding the card
+export function setFavoriteState(card, isFavorite) {
+  const button = card.querySelector('.heart-button');
+  const action = isFavorite ? 'Remove from Favorites' : 'Add to Favorites';
+  button.title = action; // tooltip
+  button.setAttribute('aria-label', `${action}: ${card.dataset.title}`);
+  button.querySelector('img').src = isFavorite ? heartFilledIcon : heartIcon;
 }
 
-// Builds one book card. onToggle runs when the favorites button is clicked
+function createHeartButton() {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'heart-button';
+
+  const icon = document.createElement('img');
+  icon.alt = '';
+  icon.width = 18;
+  icon.height = 18;
+  button.append(icon);
+  return button;
+}
+
+// Builds one book card. onToggle runs when the heart is clicked
 export function createBookCard(book, isFavorite, onToggle) {
   const card = document.createElement('article');
   card.className = 'book-card';
+  card.dataset.key = book.key;
+  card.dataset.title = book.title;
+
+  const media = document.createElement('div');
+  media.className = 'book-media';
+  const heart = createHeartButton();
+  heart.addEventListener('click', () => onToggle(book));
+  media.append(createBookCover(book), heart);
 
   const title = document.createElement('h3');
   title.className = 'book-title';
@@ -41,15 +67,12 @@ export function createBookCard(book, isFavorite, onToggle) {
   author.className = 'book-author';
   author.textContent = book.author_name?.join(', ') ?? 'Unknown author';
 
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'button favorite-button';
-  button.dataset.key = book.key;
-  button.setAttribute('aria-description', book.title);
-  button.addEventListener('click', () => onToggle(book));
-  setFavoriteButton(button, isFavorite);
+  const info = document.createElement('div');
+  info.className = 'book-info';
+  info.append(title, author, createDetails(book));
 
-  card.append(createBookCover(book), title, author, createDetails(book), button);
+  card.append(media, info);
+  setFavoriteState(card, isFavorite);
   return card;
 }
 

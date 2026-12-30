@@ -1,4 +1,5 @@
 import { createBookCover } from './bookCover.js';
+import heartFilledIcon from '../assets/icons/heart-filled.svg';
 
 // Builds one row in the favorites list
 function createFavoriteItem(book, onRemove) {
@@ -18,13 +19,24 @@ function createFavoriteItem(book, onRemove) {
 
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'text-button';
-  button.textContent = 'Remove';
+  button.className = 'remove-button';
+  button.title = 'Remove from Favorites';
   button.setAttribute('aria-label', `Remove ${book.title} from favorites`);
   button.addEventListener('click', () => onRemove(book));
 
-  info.append(title, author, button);
-  item.append(createBookCover(book), info);
+  const icon = document.createElement('img');
+  icon.src = heartFilledIcon;
+  icon.alt = '';
+  icon.width = 16;
+  icon.height = 16;
+  button.append(icon);
+
+  const year = document.createElement('p');
+  year.className = 'book-author';
+  year.textContent = book.first_publish_year ?? 'Unknown year';
+
+  info.append(title, author, year);
+  item.append(createBookCover(book), info, button);
   return item;
 }
 

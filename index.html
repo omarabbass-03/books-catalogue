@@ -4,72 +4,74 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Search for books and save your favorites." />
-    <title>Books Catalogue</title>
-    <link rel="icon" type="image/svg+xml" href="/src/assets/icons/book.svg" />
+    <title>The Library</title>
+    <link rel="icon" type="image/svg+xml" href="/src/assets/icons/favicon.svg" />
   </head>
   <body>
     <a class="skip-link" href="#search-input">Skip to search</a>
 
-    <header class="site-header">
-      <div class="container site-header-inner">
-        <a class="brand" href="./">
-          <img src="/src/assets/icons/book.svg" alt="" width="32" height="32" />
-          Books Catalogue
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="wordmark" href="./">
+          <span class="wordmark-icon">
+            <img src="/src/assets/icons/book.svg" alt="" width="20" height="20" />
+          </span>
+          <span><i>The</i> Library</span>
         </a>
-        <nav class="site-nav" aria-label="Main">
+
+        <div class="masthead-actions">
           <a class="favorites-link" href="#favorites">
-            Favorites <span class="count" data-favorites-count>0</span>
+            Favorites <span id="favorites-count" class="count">0</span>
           </a>
           <button id="theme-toggle" class="theme-toggle" type="button">
             <img id="theme-icon" alt="" width="20" height="20" />
           </button>
-        </nav>
+        </div>
       </div>
     </header>
 
-    <main class="container">
-      <section class="intro">
-        <h1>Find your next book</h1>
+    <main>
+      <section class="container hero">
+        <h1>Discover Your Next Great Read</h1>
+        <p class="hero-intro">
+          Search millions of books, build your personal library, and never lose track of what to
+          read next.
+        </p>
         <form id="search-form" class="search-form" role="search">
-          <label for="search-input">Search by title, author or keyword</label>
+          <label class="label" for="search-input">Title, author or keyword</label>
           <div class="search-row">
-            <input
-              id="search-input"
-              type="search"
-              placeholder="Try “The Hobbit”"
-              autocomplete="off"
-            />
+            <input id="search-input" type="search" autocomplete="off" />
             <button class="button button-primary" type="submit">Find</button>
           </div>
         </form>
       </section>
 
-      <div class="layout">
+      <div class="container layout">
         <section class="catalogue" aria-label="Catalogue">
           <div class="toolbar">
             <p id="status" class="status" role="status"></p>
             <div id="author-filter" class="author-filter" hidden>
-              <label for="author-select">Author</label>
+              <label class="label" for="author-select">Author</label>
               <select id="author-select"></select>
             </div>
           </div>
 
-          <!-- Shown while the search box is empty. Each spine starts a search -->
-          <div id="shelf" class="shelf-section">
-            <h2>Or take one off the shelf</h2>
+          <!-- Shown while the search box is empty. Each spine searches for its author -->
+          <div id="shelf">
+            <h2 class="section-title">Take one off the shelf</h2>
             <div class="shelf">
               <button type="button" class="spine cloth-0">Ursula K. Le Guin</button>
-              <button type="button" class="spine cloth-3">Astronomy</button>
-              <button type="button" class="spine cloth-2">Sherlock Holmes</button>
+              <button type="button" class="spine cloth-3">Mary Shelley</button>
               <button type="button" class="spine cloth-1">Naguib Mahfouz</button>
-              <button type="button" class="spine cloth-4">Dune</button>
+              <button type="button" class="spine cloth-4">Jane Austen</button>
+              <button type="button" class="spine cloth-2">Leo Tolstoy</button>
               <button type="button" class="spine cloth-0">Agatha Christie</button>
-              <button type="button" class="spine cloth-3">Olga Tokarczuk</button>
-              <button type="button" class="spine cloth-2">Architecture</button>
-              <button type="button" class="spine cloth-1">Jane Austen</button>
-              <button type="button" class="spine cloth-0">Chess</button>
-              <button type="button" class="spine cloth-4">Stanisław Lem</button>
-              <button type="button" class="spine cloth-2">Poetry</button>
+              <button type="button" class="spine cloth-1">Olga Tokarczuk</button>
+              <button type="button" class="spine cloth-4">Oscar Wilde</button>
+              <button type="button" class="spine cloth-2">Virginia Woolf</button>
+              <button type="button" class="spine cloth-3">Homer</button>
+              <button type="button" class="spine cloth-0">Stanisław Lem</button>
+              <button type="button" class="spine cloth-1">Charles Dickens</button>
             </div>
           </div>
 
@@ -77,9 +79,15 @@
         </section>
 
         <aside id="favorites" class="favorites" aria-labelledby="favorites-title">
-          <h2 id="favorites-title" tabindex="-1">
-            Favorites <span class="count" data-favorites-count>0</span>
-          </h2>
+          <div class="favorites-header">
+            <span class="favorites-mark">
+              <img src="/src/assets/icons/heart.svg" alt="" width="18" height="18" />
+            </span>
+            <div>
+              <h2 id="favorites-title" tabindex="-1">Favorites</h2>
+              <p id="favorites-summary" class="favorites-summary"></p>
+            </div>
+          </div>
           <div id="favorites-list"></div>
         </aside>
       </div>
@@ -87,7 +95,7 @@
 
     <footer class="site-footer">
       <div class="container">
-        <p>Book data and covers from <a href="https://openlibrary.org">Open Library</a>.</p>
+        <p>Powered by <a href="https://openlibrary.org">Open Library</a></p>
       </div>
     </footer>
 
