@@ -3,10 +3,41 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Search for books and save your favorites." />
     <title>Books Catalogue</title>
   </head>
   <body>
-    <h1>Books Catalogue</h1>
+    <header class="header">
+      <h1>Books Catalogue</h1>
+      <p>Discover your next great read</p>
+    </header>
+
+    <main class="layout">
+      <section class="catalogue">
+        <form id="search-form" class="search-form">
+          <label for="search-input">Search for a book</label>
+          <div class="search-row">
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Title, author or keyword"
+              autocomplete="off"
+            />
+            <button type="submit">Find</button>
+          </div>
+        </form>
+
+        <p id="status" class="status" role="status"></p>
+
+        <section id="results" class="results" aria-label="Search results"></section>
+      </section>
+
+      <aside class="favorites">
+        <h2>Favorites</h2>
+        <div id="favorites-list"></div>
+      </aside>
+    </main>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
