@@ -15,6 +15,7 @@ style.textContent = italicCss + kitCss + css; // font imports must come first
 document.head.append(style);
 
 const SKELETON_COUNT = 10;
+const MIN_QUERY_LENGTH = 3;
 const homeLink = document.querySelector('#home-link');
 const form = document.querySelector('#search-form');
 const input = document.querySelector('#search-input');
@@ -117,12 +118,17 @@ async function handleSearch() {
   controller?.abort();
   controller = new AbortController();
 
-  const query = input.value.trim();
-  shelf.hidden = query !== '';
+    const query = input.value.trim();
+  shelf.hidden = query.length >= MIN_QUERY_LENGTH;
   setBooks([]);
 
   if (!query) {
     statusText.textContent = 'Enter a query';
+    return;
+  }
+
+  if (query.length < MIN_QUERY_LENGTH) {
+    statusText.textContent = `Type at least ${MIN_QUERY_LENGTH} characters`;
     return;
   }
 

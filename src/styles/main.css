@@ -185,12 +185,12 @@ a {
   background: transparent;
   color: var(--title);
   font-weight: 500;
-  transition: background-color 150ms, border-color 150ms, color 150ms;
 }
 
 .button:hover {
   border-color: var(--green);
   color: var(--green);
+  transition: background-color 150ms, border-color 150ms, color 150ms;
 }
 
 .button-primary {
