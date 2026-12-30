@@ -6,7 +6,8 @@ describe('createBookCover', () => {
   it('creates a lazy image with alt text', () => {
     const cover = createBookCover(dune);
     expect(cover.tagName).toBe('IMG');
-    expect(cover.src).toContain('https://covers.openlibrary.org/b/id/101');
+    expect(cover.src).toBe('https://covers.openlibrary.org/b/id/101-M.jpg?default=false');
+    expect(cover.srcset).toContain('/101-L.jpg?default=false 2x');
     expect(cover.alt).toBe('Cover of Dune');
     expect(cover.getAttribute('loading') ?? cover.loading).toBe('lazy');
   });

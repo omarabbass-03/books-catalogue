@@ -31,6 +31,11 @@ export function createBookCover(book) {
   img.loading = 'lazy';
   img.addEventListener('error', () => img.replaceWith(createPlaceholder(book)));
   // Without default=false, a missing cover is a blank image instead of an error
-  img.src = `${COVER_URL}/${book.cover_i}.jpg?default=false`;
+  i  // The original images can be several megabytes, so use the medium size (180px wide),
+  // or the large one on high-resolution screens.
+  // Without default=false, a missing cover is a blank image instead of an error
+  const url = `${COVER_URL}/${book.cover_i}`;
+  img.srcset = `${url}-M.jpg?default=false 1x, ${url}-L.jpg?default=false 2x`;
+  img.src = `${url}-M.jpg?default=false`;
   return img;
 }
