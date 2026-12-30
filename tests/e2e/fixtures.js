@@ -69,6 +69,13 @@ export function deferred() {
   return { promise, resolve };
 }
 
+// Stops the page's timers, so the 400 ms wait of the live search only ends when a test runs the clock.
+// Otherwise a slow computer can let it end between typing and clicking, which sends an extra request
+export async function stopTime(page) {
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 1000);
+}
+
 // The parts of the page, found the way a user would find them where possible
 export function getUi(page) {
   const favorites = page.getByRole('complementary', { name: 'Favorites' });

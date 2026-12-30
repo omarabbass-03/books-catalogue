@@ -1,5 +1,5 @@
 import { bareBook, dune, goodOmens } from '../books.js';
-import { deferred, expect, getUi, test } from './fixtures.js';
+import { deferred, expect, getUi, stopTime, test } from './fixtures.js';
 
 let ui;
 test.beforeEach(async ({ page }) => {
@@ -16,7 +16,8 @@ test('starts with the shelf and sends no request', async ({ api }) => {
 });
 
 test.describe('running a search', () => {
-  test('Find button shows book cards and hides the shelf', async ({ api }) => {
+  test('Find button shows book cards and hides the shelf', async ({ page, api }) => {
+    await stopTime(page);
     await ui.search('  dune  ');
 
     await expect(ui.titles).toHaveText(['Dune', 'Good Omens', 'Dune Messiah', 'Lost Manuscript']);
@@ -30,6 +31,7 @@ test.describe('running a search', () => {
   });
 
   test('Enter submits without reloading the page', async ({ page, api }) => {
+    await stopTime(page);
     await page.evaluate(() => (window.notReloaded = true));
     await ui.input.fill('dune');
     await ui.input.press('Enter');
@@ -58,7 +60,8 @@ test.describe('running a search', () => {
     await expect(ui.skeletons).toHaveCount(0);
   });
 
-  test('ignores a slow response to an older search', async ({ api }) => {
+  test('ignores a slow response to an older search', async ({ page, api }) => {
+    await stopTime(page);
     const slow = deferred();
     api.reply((query) => (query === 'slow' ? slow.promise : [dune]));
 
@@ -81,16 +84,22 @@ test.describe('running a search', () => {
 });
 
 test.describe('searching while typing', () => {
-  test('sends one request after typing stops', async ({ api }) => {
-    await ui.input.pressSequentially('dune', { delay: 20 });
+  test('sends one request after typing stops', async ({ page, api }) => {
+    await stopTime(page);
+    await ui.input.pressSequentially('dune');
+    expect(api.searches).toEqual([]);
+
+    await page.clock.runFor(400);
     await expect(ui.cards).toHaveCount(4);
     expect(api.searches).toEqual(['dune']);
   });
 
   test('Find cancels the waiting search, so only one request is sent', async ({ page, api }) => {
+    await stopTime(page);
     await ui.search('dune');
     await expect(ui.cards).toHaveCount(4);
-    await page.waitForTimeout(600); // longer than the 400 ms debounce
+    await page.clock.runFor(600); // longer than the 400 ms debounce
+    await expect(ui.cards).toHaveCount(4); // a second search would first clear these
     expect(api.searches).toEqual(['dune']);
   });
 
@@ -120,7 +129,8 @@ test.describe('validation', () => {
     });
   }
 
-  test('accepts exactly 3 characters', async ({ api }) => {
+  test('accepts exactly 3 characters', async ({ page, api }) => {
+    await stopTime(page);
     await ui.search('dun');
     await expect(ui.cards).toHaveCount(4);
     expect(api.searches).toEqual(['dun']);
@@ -186,7 +196,8 @@ test.describe('author filter', () => {
     ]);
   });
 
-  test('filters the results and can be reset, without a new request', async ({ api }) => {
+  test('filters the results and can be reset, without a new request', async ({ page, api }) => {
+    await stopTime(page);
     await ui.search('dune');
     await ui.author.selectOption('Frank Herbert');
     await expect(ui.titles).toHaveText(['Dune', 'Dune Messiah']);

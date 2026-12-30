@@ -1,5 +1,5 @@
 import { dune } from '../books.js';
-import { deferred, expect, getUi, test } from './fixtures.js';
+import { deferred, expect, getUi, stopTime, test } from './fixtures.js';
 
 let ui;
 test.beforeEach(async ({ page }) => {
@@ -38,11 +38,13 @@ test.describe('logo', () => {
   });
 
   test('cancels a search that is waiting for typing to stop', async ({ page, api }) => {
+    await stopTime(page);
     await ui.input.fill('dune');
     await ui.logo.click();
-    await page.waitForTimeout(600); // longer than the 400 ms debounce
+    await page.clock.runFor(600); // longer than the 400 ms debounce
     expect(api.searches).toEqual([]);
     await expect(ui.shelf).toBeVisible();
+    await expect(ui.status).toBeEmpty(); // a leftover search would show "Enter a query"
   });
 
   test('opens a new tab with Ctrl or Cmd', async ({ page, context }) => {
