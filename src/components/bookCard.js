@@ -1,20 +1,30 @@
-const COVER_URL = 'https://covers.openlibrary.org/b/id';
+import { createBookCover } from './bookCover.js';
 
-// Returns the cover image, or a "No cover" box if the book has none
-function createCover(book) {
-  if (!book.cover_i) {
-    const placeholder = document.createElement('div');
-    placeholder.className = 'book-cover no-cover';
-    placeholder.textContent = 'No cover';
-    return placeholder;
+// Year, plus the average rating when Open Library has one
+function createDetails(book) {
+  const details = document.createElement('p');
+  details.className = 'book-details';
+
+  const year = document.createElement('span');
+  year.textContent = book.first_publish_year ?? 'Unknown year';
+  details.append(year);
+
+  if (book.ratings_average) {
+    const score = book.ratings_average.toFixed(1);
+    const rating = document.createElement('span');
+    rating.textContent = `★ ${score}`;
+    rating.setAttribute('role', 'img');
+    rating.setAttribute('aria-label', `Rated ${score} out of 5`);
+    details.append(rating);
   }
 
-  const img = document.createElement('img');
-  img.className = 'book-cover';
-  img.src = `${COVER_URL}/${book.cover_i}.jpg`;
-  img.alt = `Cover of ${book.title}`;
-  img.loading = 'lazy';
-  return img;
+  return details;
+}
+
+// Updates a card button without rebuilding the card
+export function setFavoriteButton(button, isFavorite) {
+  button.textContent = isFavorite ? 'Remove from Favorites' : 'Add to Favorites';
+  button.classList.toggle('is-saved', isFavorite);
 }
 
 // Builds one book card. onToggle runs when the favorites button is clicked
@@ -22,24 +32,38 @@ export function createBookCard(book, isFavorite, onToggle) {
   const card = document.createElement('article');
   card.className = 'book-card';
 
-  const info = document.createElement('div');
-  info.className = 'book-info';
-
   const title = document.createElement('h3');
+  title.className = 'book-title';
   title.textContent = book.title;
+  title.title = book.title; // full title on hover if it's cut off
 
   const author = document.createElement('p');
+  author.className = 'book-author';
   author.textContent = book.author_name?.join(', ') ?? 'Unknown author';
-
-  const year = document.createElement('p');
-  year.textContent = book.first_publish_year ?? 'Unknown year';
 
   const button = document.createElement('button');
   button.type = 'button';
-  button.textContent = isFavorite ? 'Remove from Favorites' : 'Add to Favorites';
+  button.className = 'button favorite-button';
+  button.dataset.key = book.key;
+  button.setAttribute('aria-description', book.title);
   button.addEventListener('click', () => onToggle(book));
+  setFavoriteButton(button, isFavorite);
 
-  info.append(title, author, year, button);
-  card.append(createCover(book), info);
+  card.append(createBookCover(book), title, author, createDetails(book), button);
+  return card;
+}
+
+// Empty card shown while books are loading
+export function createSkeletonCard() {
+  const card = document.createElement('div');
+  card.className = 'book-card skeleton';
+  card.setAttribute('aria-hidden', 'true');
+
+  const cover = document.createElement('div');
+  cover.className = 'book-cover';
+  const line = document.createElement('div');
+  line.className = 'skeleton-line';
+
+  card.append(cover, line);
   return card;
 }
