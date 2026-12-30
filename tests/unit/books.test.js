@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { searchBooks } from '../../src/api/books.js';
 import { dune } from '../books.js';
 
@@ -29,9 +29,9 @@ describe('searchBooks', () => {
 
   it('passes the abort signal to fetch', async () => {
     const fetchMock = mockFetch(Response.json({ docs: [] }));
-    const { signal } = new AbortController();
-    await searchBooks('dune', signal);
-    expect(fetchMock.mock.calls[0][1].signal).toBe(signal);
+    const controller = new AbortController();
+    await searchBooks('dune', controller);
+    expect(fetchMock.mock.calls[0][1].signal).toBe(controller.signal);
   });
 
   it.each([404, 429, 500])('throws on HTTP %i', async (status) => {
@@ -55,5 +55,110 @@ describe('searchBooks', () => {
   it('throws when the response is not JSON', async () => {
     mockFetch(new Response('<html>'));
     await expect(searchBooks('dune')).rejects.toThrow(SyntaxError);
+  });
+});
+
+describe('searchBooks timeout and cancellation', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  // Never settles by itself, only when the signal is aborted, like the real fetch
+  const waitForAbort = (signal, getError = () => signal.reason) =>
+    new Promise((resolve, reject) => {
+      signal.addEventListener('abort', () => reject(getError()));
+    });
+
+  const stubFetch = (fetchMock) => vi.stubGlobal('fetch', vi.fn(fetchMock));
+
+  // Starts a search and records how it ends
+  function start(controller) {
+    const result = { error: null, books: null };
+    result.done = searchBooks('dune', controller).then(
+      (books) => (result.books = books),
+      (error) => (result.error = error)
+    );
+    return result;
+  }
+
+  it('gives up after 15 seconds with a TimeoutError', async () => {
+    stubFetch((url, { signal }) => waitForAbort(signal));
+    const search = start(new AbortController());
+
+    await vi.advanceTimersByTimeAsync(14_999);
+    expect(search.error).toBeNull();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(search.error.name).toBe('TimeoutError');
+  });
+
+  it('also covers a response whose body never finishes, even if the browser calls it an AbortError', async () => {
+    stubFetch(async (url, { signal }) => ({
+      ok: true,
+      json: () => waitForAbort(signal, () => new DOMException('Body aborted', 'AbortError')),
+    }));
+    const search = start(new AbortController());
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(search.error.name).toBe('TimeoutError');
+  });
+
+  it('reports a cancelled search as an AbortError, not a timeout', async () => {
+    stubFetch((url, { signal }) => waitForAbort(signal));
+    const controller = new AbortController();
+    const search = start(controller);
+    controller.abort();
+    await search.done;
+    expect(search.error.name).toBe('AbortError');
+  });
+
+  it('does not return books if the search was cancelled while they were being read', async () => {
+    const controller = new AbortController();
+    stubFetch(async () => ({
+      ok: true,
+      json: async () => {
+        controller.abort();
+        return { docs: [dune] };
+      },
+    }));
+    const search = start(controller);
+    await search.done;
+    expect(search.books).toBeNull();
+    expect(search.error.name).toBe('AbortError');
+  });
+
+  it('a timeout does not affect another search', async () => {
+    stubFetch((url, { signal }) => waitForAbort(signal));
+    const older = start(new AbortController());
+    await vi.advanceTimersByTimeAsync(10_000);
+    const newer = start(new AbortController());
+
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(older.error.name).toBe('TimeoutError');
+    expect(newer.error).toBeNull();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(newer.error.name).toBe('TimeoutError');
+  });
+
+  it.each([
+    ['succeeds', async () => Response.json({ docs: [dune] })],
+    ['gets a server error', async () => new Response('', { status: 500 })],
+    ['gets an unusable response', async () => Response.json({})],
+    ['has no network', async () => Promise.reject(new TypeError('Failed to fetch'))],
+  ])('leaves no timer behind when the search %s', async (name, fetchMock) => {
+    stubFetch(fetchMock);
+    const controller = new AbortController();
+    const search = start(controller);
+    expect(vi.getTimerCount()).toBe(1);
+    await search.done;
+    expect(vi.getTimerCount()).toBe(0);
+    expect(controller.signal.aborted).toBe(false);
+  });
+
+  it('leaves no timer behind when the search is cancelled', async () => {
+    stubFetch((url, { signal }) => waitForAbort(signal));
+    const controller = new AbortController();
+    const search = start(controller);
+    expect(vi.getTimerCount()).toBe(1);
+    controller.abort();
+    await search.done;
+    expect(vi.getTimerCount()).toBe(0);
   });
 });

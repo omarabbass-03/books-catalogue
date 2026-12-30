@@ -140,6 +140,15 @@ function setBooks(newBooks) {
 }
 
 // Search
+function getErrorMessage(error) {
+  if (error.name === 'TimeoutError') return 'Open Library is taking too long. Try again.';
+
+  // fetch throws a TypeError when it gets no response. Other errors mean the response was bad
+  return error instanceof TypeError
+    ? 'Network error. Check your connection and try again.'
+    : 'Server error. Open Library has a problem, try again later.';
+}
+
 async function handleSearch() {
   controller?.abort();
   controller = new AbortController();
@@ -162,20 +171,16 @@ async function handleSearch() {
   renderSkeletons();
 
   try {
-    const found = await searchBooks(query, controller.signal);
+    const found = await searchBooks(query, controller);
     if (!found.length) {
       statusText.textContent = 'Nothing found. Check the spelling or try fewer words.';
     }
     setBooks(found);
   } catch (error) {
-    if (error.name === 'AbortError') return; // a newer search replaced this one
+    if (error.name === 'AbortError') return; // cancelled by a newer search or by going home
     console.error(error);
     setBooks([]);
-    // fetch throws a TypeError when it gets no response. Other errors mean the response was bad
-    statusText.textContent =
-      error instanceof TypeError
-        ? 'Network error. Check your connection and try again.'
-        : 'Server error. Open Library has a problem, try again later.';
+    statusText.textContent = getErrorMessage(error);
   }
 }
 

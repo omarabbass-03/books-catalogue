@@ -42,7 +42,7 @@ The build is saved in `dist/` and contains:
 - "No cover" placeholder for books without an image
 - Filter results by author
 - Add and remove favorites, saved in localStorage
-- Messages for loading, empty input, no results, network errors and favorites that can't be saved
+- Messages for loading, empty input, no results, network and server errors, slow responses and favorites that can't be saved
 - Light and dark themes, with the choice saved
 - Responsive layout for desktop, tablet and mobile
 - Keyboard navigation and screen reader labels
