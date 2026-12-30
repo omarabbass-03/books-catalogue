@@ -11,5 +11,9 @@ export async function searchBooks(query, signal) {
   }
 
   const data = await response.json();
+  if (!Array.isArray(data.docs)) {
+    throw new Error('Unexpected response: no list of books');
+  }
+
   return data.docs;
 }

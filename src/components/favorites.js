@@ -15,7 +15,7 @@ function createFavoriteItem(book, onRemove) {
 
   const author = document.createElement('p');
   author.className = 'book-author';
-  author.textContent = book.author_name?.join(', ') ?? 'Unknown author';
+  author.textContent = book.author_name?.join(', ') || 'Unknown author';
 
   const button = document.createElement('button');
   button.type = 'button';

@@ -1,6 +1,6 @@
 # Books Catalogue
 
-A small web app for searching books and saving favorites. It is built with plain HTML, CSS and JavaScript, without any frameworks or libraries. Vite is used only to run and build the project.
+A small web app for searching books and saving favorites. It is built with plain HTML, CSS and JavaScript, without any frameworks or libraries. Vite is used only to run and build the project, and Vitest and Playwright only to test it.
 
 **Live demo:** ADD_YOUR_LINK_HERE
 
@@ -42,10 +42,31 @@ The build is saved in `dist/` and contains:
 - "No cover" placeholder for books without an image
 - Filter results by author
 - Add and remove favorites, saved in localStorage
-- Messages for loading, empty input, no results and network errors
+- Messages for loading, empty input, no results, network errors and favorites that can't be saved
 - Light and dark themes, with the choice saved
 - Responsive layout for desktop, tablet and mobile
 - Keyboard navigation and screen reader labels
+
+## Tests
+
+The tests need Node.js 22.22.2+, 24.15+ or 26+, which is newer than the app itself needs. Install the test browser once:
+
+```bash
+npx playwright install chromium
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Runs all tests |
+| `npm run test:unit` | Unit tests (Vitest) |
+| `npm run test:unit:watch` | Unit tests, run again on every change |
+| `npm run test:e2e` | Browser tests (Playwright) |
+| `npm run test:e2e:ui` | Browser tests in Playwright's visual mode, useful for debugging |
+
+To run part of the browser tests, add a file name or a title: `npm run test:e2e -- search` or `npm run test:e2e -- -g "author filter"`.
+
+- **Unit tests** check the functions in `api/`, `components/` and `utils/` on their own.
+- **Browser tests** check whole user workflows, including everything in `main.js`. They build the app and start it on port 4183 automatically. Open Library is replaced with sample data, so no internet connection is needed.
 
 ## Folder structure
 
@@ -53,6 +74,13 @@ The build is saved in `dist/` and contains:
 books-catalogue/
 ├── index.html          page structure
 ├── vite.config.js      build settings
+├── vitest.config.js    unit test settings
+├── playwright.config.js  browser test settings
+├── tests/
+│   ├── books.js        sample books used by all tests
+│   ├── run-vitest.js   starts Vitest
+│   ├── unit/           Vitest tests
+│   └── e2e/            Playwright tests
 └── src/
     ├── main.js         connects the page, data and events
     ├── api/            requests to the Open Library API

@@ -65,7 +65,7 @@ export function createBookCard(book, isFavorite, onToggle) {
 
   const author = document.createElement('p');
   author.className = 'book-author';
-  author.textContent = book.author_name?.join(', ') ?? 'Unknown author';
+  author.textContent = book.author_name?.join(', ') || 'Unknown author';
 
   const info = document.createElement('div');
   info.className = 'book-info';

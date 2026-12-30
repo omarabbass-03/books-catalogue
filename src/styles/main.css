@@ -734,6 +734,27 @@ main:has(#shelf[hidden]) .hero-intro {
   text-align: center;
 }
 
+/* ---------- Error message ----------
+   Without text it has no box, but it isn't hidden: screen readers have to know it's there */
+.message {
+  position: fixed;
+  bottom: var(--space-6);
+  left: 50%;
+  z-index: 20;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--space-4));
+  border-radius: var(--radius-full);
+  background: var(--title);
+  color: var(--background);
+  font-weight: 500;
+  pointer-events: none; /* never blocks a click on the page */
+  transform: translateX(-50%);
+}
+
+.message:not(:empty) {
+  padding: var(--space-3) var(--space-6);
+}
+
 /* Very small phones: keep the header on one line */
 @media (max-width: 359px) {
   .wordmark-icon {

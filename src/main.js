@@ -16,6 +16,7 @@ document.head.append(style);
 
 const SKELETON_COUNT = 10;
 const MIN_QUERY_LENGTH = 3;
+const MESSAGE_DURATION = 5000;
 const homeLink = document.querySelector('#home-link');
 const form = document.querySelector('#search-form');
 const input = document.querySelector('#search-input');
@@ -30,37 +31,62 @@ const authorFilter = document.querySelector('#author-filter');
 const authorSelect = document.querySelector('#author-select');
 const themeToggle = document.querySelector('#theme-toggle');
 const themeIcon = document.querySelector('#theme-icon');
+const message = document.querySelector('#message');
 
 let books = [];
 let favorites = loadFavorites();
 let theme = getInitialTheme();
 let controller; // cancels the previous request
 
+// Error message at the bottom of the page
+function clearMessage() {
+  message.textContent = '';
+}
+
+const clearMessageLater = debounce(clearMessage, MESSAGE_DURATION);
+
+function showMessage(text) {
+  message.textContent = text;
+  clearMessageLater();
+}
+
 // Favorites
 function isFavorite(book) {
   return favorites.some((favorite) => favorite.key === book.key);
 }
 
-// Adds the book, or removes it if it's already a favorite
+// Adds the book, or removes it if it's already a favorite.
+// Returns false, and changes nothing, if the browser can't save it
 function toggleFavorite(book) {
-  favorites = isFavorite(book)
-    ? favorites.filter((favorite) => favorite.key !== book.key)
-    : [...favorites, book];
+  const remove = isFavorite(book);
 
-  saveFavorites(favorites);
+  // Another tab may have changed the saved list, so start from that instead of this tab's copy
+  const updated = loadFavorites().filter((favorite) => favorite.key !== book.key);
+  if (!remove) updated.push(book);
+
+  try {
+    saveFavorites(updated);
+  } catch (error) {
+    console.error(error);
+    showMessage("Couldn't update your favorites.");
+    return false;
+  }
+
+  favorites = updated;
+  clearMessage();
   updateCards();
   updateFavorites();
+  return true;
 }
 
 // The clicked heart disappears, so keyboard focus moves to the heading
 function removeFromList(book) {
-  toggleFavorite(book);
-  favoritesTitle.focus({ preventScroll: true });
+  if (toggleFavorite(book)) favoritesTitle.focus({ preventScroll: true });
 }
 
-// Updates hearts and buttons without redrawing the cards
+// Updates hearts and buttons without redrawing the cards. Skeletons have no data-key, so they're skipped
 function updateCards() {
-  results.querySelectorAll('.book-card').forEach((card) => {
+  results.querySelectorAll('.book-card[data-key]').forEach((card) => {
     setFavoriteState(card, isFavorite({ key: card.dataset.key }));
   });
 }
@@ -145,7 +171,11 @@ async function handleSearch() {
     if (error.name === 'AbortError') return; // a newer search replaced this one
     console.error(error);
     setBooks([]);
-    statusText.textContent = 'Network error. Check your connection and try again.';
+    // fetch throws a TypeError when it gets no response. Other errors mean the response was bad
+    statusText.textContent =
+      error instanceof TypeError
+        ? 'Network error. Check your connection and try again.'
+        : 'Server error. Open Library has a problem, try again later.';
   }
 }
 

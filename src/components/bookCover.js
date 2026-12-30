@@ -30,6 +30,7 @@ export function createBookCover(book) {
   img.alt = `Cover of ${book.title}`;
   img.loading = 'lazy';
   img.addEventListener('error', () => img.replaceWith(createPlaceholder(book)));
-  img.src = `${COVER_URL}/${book.cover_i}.jpg`;
+  // Without default=false, a missing cover is a blank image instead of an error
+  img.src = `${COVER_URL}/${book.cover_i}.jpg?default=false`;
   return img;
 }
