@@ -28,6 +28,10 @@ export async function searchBooks(query, controller = new AbortController()) {
     return data.docs;
   } catch (error) {
     signal.throwIfAborted(); // browsers can report a timeout as an AbortError, so use the real reason
+
+    // Not cancelled by the app, so the browser stopped the request. Firefox does this when the user
+    // follows a link while the response is being read. Report it like any other lost connection
+    if (error.name === 'AbortError') throw new TypeError('The browser stopped the request');
     throw error;
   } finally {
     clearTimeout(timer);

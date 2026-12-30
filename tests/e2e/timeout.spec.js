@@ -18,7 +18,8 @@ async function searchWithoutAnswer(api, query) {
   const sent = api.searches.length;
   api.reply(() => response.promise);
   await ui.search(query);
-  await expect.poll(() => api.searches.length).toBe(sent + 1);
+  // Usually one request, but two if a slow computer takes over 400 ms between typing and clicking
+  await expect.poll(() => api.searches.length).toBeGreaterThan(sent);
   await expect(ui.skeletons).toHaveCount(10);
   return response;
 }
@@ -37,6 +38,39 @@ async function followLinkToNowhere(page) {
     link.click();
   });
   await answered.promise;
+}
+
+// Starts a search whose response begins but never finishes, then runs the checks.
+// page.route() can only send whole responses, so this needs a real server
+async function searchWithUnfinishedResponse(page, runChecks) {
+  const server = createServer((request, response) => {
+    response.writeHead(200, {
+      'access-control-allow-origin': '*',
+      'content-type': 'application/json',
+    });
+    response.write('{"docs": [');
+  });
+  await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  const url = `http://127.0.0.1:${server.address().port}/`;
+
+  try {
+    await page.route(url, (route) => route.continue());
+    await page.evaluate((slowUrl) => {
+      const realFetch = window.fetch;
+      window.fetch = async (_, options) => {
+        const response = await realFetch(slowUrl, options);
+        window.responseStarted = true;
+        return response;
+      };
+    }, url);
+    await ui.search('dune');
+    await page.waitForFunction(() => window.responseStarted);
+    await expect(ui.status).toHaveText('Loading...');
+    await runChecks();
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
 }
 
 test('shows the message after 15 seconds, and a new try works', async ({ page, api }) => {
@@ -142,6 +176,19 @@ test('a link that leads nowhere does not leave the search stuck', async ({ page,
   await expect(ui.skeletons).toHaveCount(0);
 });
 
+test('going home after such a link shows no error later', async ({ page, api }) => {
+  await searchWithoutAnswer(api, 'dune');
+  await followLinkToNowhere(page);
+  await page.clock.runFor(2_000); // the error is being held back in Firefox and WebKit
+  await expect(ui.status).toHaveText('Loading...');
+
+  await ui.logo.click();
+  await page.clock.runFor(20_000);
+  await expect(ui.status).toBeEmpty();
+  await expect(ui.skeletons).toHaveCount(0);
+  await expect(ui.shelf).toBeVisible();
+});
+
 test('a new search after such a link is not replaced by an old error', async ({ page, api }) => {
   await searchWithoutAnswer(api, 'older');
   await followLinkToNowhere(page);
@@ -155,36 +202,22 @@ test('a new search after such a link is not replaced by an old error', async ({ 
 });
 
 test('also times out when the response starts but never finishes', async ({ page }) => {
-  // page.route() can only send whole responses, so this needs a real server
-  const server = createServer((request, response) => {
-    response.writeHead(200, {
-      'access-control-allow-origin': '*',
-      'content-type': 'application/json',
-    });
-    response.write('{"docs": [');
-  });
-  await new Promise((done) => server.listen(0, '127.0.0.1', done));
-  const url = `http://127.0.0.1:${server.address().port}/`;
-
-  try {
-    await page.route(url, (route) => route.continue());
-    await page.evaluate((slowUrl) => {
-      const realFetch = window.fetch;
-      window.fetch = async (_, options) => {
-        const response = await realFetch(slowUrl, options);
-        window.responseStarted = true;
-        return response;
-      };
-    }, url);
-    await ui.search('dune');
-    await page.waitForFunction(() => window.responseStarted);
-    await expect(ui.status).toHaveText('Loading...');
-
+  await searchWithUnfinishedResponse(page, async () => {
     await page.clock.runFor(15_000);
     await expect(ui.status).toHaveText(TIMEOUT_MESSAGE);
     await expect(ui.skeletons).toHaveCount(0);
-  } finally {
-    server.closeAllConnections();
-    server.close();
-  }
+  });
+});
+
+test('a link that leads nowhere does not leave a half-finished response stuck', async ({ page }) => {
+  await searchWithUnfinishedResponse(page, async () => {
+    await followLinkToNowhere(page);
+
+    // Firefox has cancelled the request by now, and calls it an AbortError
+    await page.clock.runFor(2_000);
+    await expect(ui.status).toHaveText('Loading...');
+    await page.clock.runFor(15_000);
+    await expect(ui.status).toHaveText(/Network error|taking too long/);
+    await expect(ui.skeletons).toHaveCount(0);
+  });
 });

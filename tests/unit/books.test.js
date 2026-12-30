@@ -109,6 +109,18 @@ describe('searchBooks timeout and cancellation', () => {
     expect(search.error.name).toBe('AbortError');
   });
 
+  it('reports a request stopped by the browser as a network error, not a cancelled search', async () => {
+    // Firefox does this when the user follows a link while the response is being read
+    stubFetch(async () => ({
+      ok: true,
+      json: () => Promise.reject(new DOMException('The operation was aborted', 'AbortError')),
+    }));
+    const search = start(new AbortController());
+    await search.done;
+    expect(search.error).toBeInstanceOf(TypeError);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('does not return books if the search was cancelled while they were being read', async () => {
     const controller = new AbortController();
     stubFetch(async () => ({
