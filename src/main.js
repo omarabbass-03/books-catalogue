@@ -230,7 +230,10 @@ homeLink.addEventListener('click', (event) => {
   goHome();
 });
 
-input.addEventListener('input', liveSearch);
+input.addEventListener('input', () => {
+  if (input.value === '') goHome();
+  else liveSearch();
+});
 authorSelect.addEventListener('change', renderResults);
 
 form.addEventListener('submit', (event) => {

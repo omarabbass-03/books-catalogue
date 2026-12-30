@@ -110,7 +110,7 @@ test.describe('searching while typing', () => {
     await ui.input.fill('');
     await expect(ui.shelf).toBeVisible();
     await expect(ui.cards).toHaveCount(0);
-    await expect(ui.status).toHaveText('Enter a query');
+    await expect(ui.status).toBeEmpty();
   });
 });
 
