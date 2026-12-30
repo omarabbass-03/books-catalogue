@@ -178,6 +178,37 @@ button:hover {
   font-size: 1.25rem;
 }
 
+.favorites-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.favorite-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.favorite-item h3 {
+  font-size: 0.95rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.favorite-item p {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.favorite-item button {
+  padding: 6px 10px;
+  font-size: 0.8rem;
+}
+
 /* Desktop: favorites move to the right */
 @media (min-width: 900px) {
   .layout {
