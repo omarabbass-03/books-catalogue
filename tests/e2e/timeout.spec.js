@@ -23,6 +23,22 @@ async function searchWithoutAnswer(api, query) {
   return response;
 }
 
+// With status 204 the browser starts to leave, then stays on the page
+async function followLinkToNowhere(page) {
+  const answered = deferred();
+  await page.route('**/nowhere', async (route) => {
+    await route.fulfill({ status: 204 });
+    answered.resolve();
+  });
+  await page.evaluate(() => {
+    const link = document.createElement('a');
+    link.href = '/nowhere';
+    document.body.append(link);
+    link.click();
+  });
+  await answered.promise;
+}
+
 test('shows the message after 15 seconds, and a new try works', async ({ page, api }) => {
   await searchWithoutAnswer(api, 'dune');
   await page.clock.runFor(13_000);
@@ -112,6 +128,30 @@ test('leaving the page during a search shows no error', async ({ page, api }) =>
   await page.goto('/?elsewhere');
   await expect(ui.shelf).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem('shown'))).toBeNull();
+});
+
+test('a link that leads nowhere does not leave the search stuck', async ({ page, api }) => {
+  await searchWithoutAnswer(api, 'dune');
+  await followLinkToNowhere(page);
+
+  // Firefox and WebKit have cancelled the request by now. In Chromium it's still waiting
+  await page.clock.runFor(2_000);
+  await expect(ui.status).toHaveText('Loading...');
+  await page.clock.runFor(15_000);
+  await expect(ui.status).toHaveText(/Network error|taking too long/);
+  await expect(ui.skeletons).toHaveCount(0);
+});
+
+test('a new search after such a link is not replaced by an old error', async ({ page, api }) => {
+  await searchWithoutAnswer(api, 'older');
+  await followLinkToNowhere(page);
+
+  api.reply(() => [dune]);
+  await ui.search('newer');
+  await expect(ui.titles).toHaveText(['Dune']);
+  await page.clock.runFor(20_000);
+  await expect(ui.titles).toHaveText(['Dune']);
+  await expect(ui.status).toHaveText('Showing 1 book');
 });
 
 test('also times out when the response starts but never finishes', async ({ page }) => {

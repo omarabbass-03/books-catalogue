@@ -17,6 +17,7 @@ document.head.append(style);
 const SKELETON_COUNT = 10;
 const MIN_QUERY_LENGTH = 3;
 const MESSAGE_DURATION = 5000;
+const LEAVING_DELAY = 10000;
 const homeLink = document.querySelector('#home-link');
 const form = document.querySelector('#search-form');
 const input = document.querySelector('#search-input');
@@ -37,6 +38,7 @@ let books = [];
 let favorites = loadFavorites();
 let theme = getInitialTheme();
 let controller; // cancels the previous request
+let isLeaving = false; // the user is going to another page
 
 // Error message at the bottom of the page
 function clearMessage() {
@@ -152,6 +154,8 @@ function getErrorMessage(error) {
 async function handleSearch() {
   controller?.abort();
   controller = new AbortController();
+  const { signal } = controller;
+  isLeaving = false;
 
     const query = input.value.trim();
   shelf.hidden = query.length >= MIN_QUERY_LENGTH;
@@ -179,6 +183,14 @@ async function handleSearch() {
   } catch (error) {
     if (error.name === 'AbortError') return; // cancelled by a newer search or by going home
     console.error(error);
+
+    // Firefox and Safari stop the request as soon as the user follows a link, which looks like a
+    // network error. Only show it if the user is still here later, and hasn't started a new search
+    if (isLeaving && error instanceof TypeError) {
+      await new Promise((resolve) => setTimeout(resolve, LEAVING_DELAY));
+      if (signal.aborted) return;
+    }
+
     setBooks([]);
     statusText.textContent = getErrorMessage(error);
   }
@@ -238,6 +250,10 @@ themeToggle.addEventListener('click', () => {
   theme = theme === 'dark' ? 'light' : 'dark';
   saveTheme(theme);
   applyTheme();
+});
+
+window.addEventListener('beforeunload', () => {
+  isLeaving = true;
 });
 
 updateFavorites();

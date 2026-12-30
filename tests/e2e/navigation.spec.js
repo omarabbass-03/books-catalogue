@@ -74,9 +74,16 @@ test.describe('shelf', () => {
   });
 });
 
-test('the skip link is the first tab stop and leads to the search box', async ({ page }) => {
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Skip to search' })).toBeFocused();
+test('the skip link is the first tab stop and leads to the search box', async ({ page, browserName }) => {
+  const skipLink = page.getByRole('link', { name: 'Skip to search' });
+  await expect(page.locator('a, button, input, select, [tabindex]').first()).toHaveText('Skip to search');
+
+  // Safari's Tab key skips all links unless the user turns that on, so there the link is focused directly
+  if (browserName === 'webkit') await skipLink.focus();
+  else await page.keyboard.press('Tab');
+
+  await expect(skipLink).toBeFocused();
+  await expect(skipLink).toBeInViewport();
   await page.keyboard.press('Enter');
   await expect(ui.input).toBeFocused();
 });

@@ -49,10 +49,10 @@ The build is saved in `dist/` and contains:
 
 ## Tests
 
-The tests need Node.js 22.22.2+, 24.15+ or 26+, which is newer than the app itself needs. Install the test browser once:
+The tests need Node.js 22.22.2+, 24.15+ or 26+, which is newer than the app itself needs. Install the test browsers once:
 
 ```bash
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 ```
 
 | Command | What it does |
@@ -63,10 +63,10 @@ npx playwright install chromium
 | `npm run test:e2e` | Browser tests (Playwright) |
 | `npm run test:e2e:ui` | Browser tests in Playwright's visual mode, useful for debugging |
 
-To run part of the browser tests, add a file name or a title: `npm run test:e2e -- search` or `npm run test:e2e -- -g "author filter"`.
+To run part of the browser tests, add a file name or a title: `npm run test:e2e -- search` or `npm run test:e2e -- -g "author filter"`. To use one browser: `npm run test:e2e -- --project=firefox`.
 
 - **Unit tests** check the functions in `api/`, `components/` and `utils/` on their own.
-- **Browser tests** check whole user workflows, including everything in `main.js`. They build the app and start it on port 4183 automatically. Open Library is replaced with sample data, so no internet connection is needed.
+- **Browser tests** check whole user workflows, including everything in `main.js`, in Chromium, Firefox and WebKit (Safari's engine). They build the app and start it on port 4183 automatically. Open Library is replaced with sample data, so no internet connection is needed.
 
 ## Folder structure
 
