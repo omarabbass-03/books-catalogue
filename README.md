@@ -2,7 +2,7 @@
 
 A small web app for searching books and saving favorites. It is built with plain HTML, CSS and JavaScript, without any frameworks or libraries. Vite is used only to run and build the project, and Vitest and Playwright only to test it.
 
-**Live demo:** ADD_YOUR_LINK_HERE
+**Live demo:** https://bookscatalogue.vercel.app/
 
 ## Task
 
