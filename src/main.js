@@ -4,6 +4,9 @@ import { createBookCard } from './components/bookCard.js';
 import { renderFavorites } from './components/favorites.js';
 import { debounce } from './utils/debounce.js';
 import { loadFavorites, saveFavorites } from './utils/storage.js';
+import { getInitialTheme, saveTheme } from './utils/theme.js';
+import moonIcon from './assets/icons/moon.svg';
+import sunIcon from './assets/icons/sun.svg';
 
 const style = document.createElement('style');
 style.textContent = css;
@@ -99,6 +102,18 @@ async function handleSearch() {
 
 const liveSearch = debounce(handleSearch, 400);
 
+// Theme
+const themeToggle = document.querySelector('#theme-toggle');
+const themeIcon = document.querySelector('#theme-icon');
+let theme = getInitialTheme();
+
+function applyTheme() {
+  const nextTheme = theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = theme;
+  themeIcon.src = theme === 'dark' ? sunIcon : moonIcon;
+  themeToggle.setAttribute('aria-label', `Switch to ${nextTheme} theme`);
+}
+
 // Events
 input.addEventListener('input', liveSearch);
 authorSelect.addEventListener('change', renderResults);
@@ -109,4 +124,12 @@ form.addEventListener('submit', (event) => {
   handleSearch();
 });
 
+// ↓ the new block goes here
+themeToggle.addEventListener('click', () => {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  saveTheme(theme);
+  applyTheme();
+});
+
 updateFavorites();
+applyTheme();

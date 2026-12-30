@@ -72,6 +72,23 @@ button:hover {
   color: var(--muted);
 }
 
+.header {
+  position: relative;
+  padding: 64px 16px 24px;
+  text-align: center;
+}
+
+.theme-toggle {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+
 /* Page layout: one column on mobile */
 .layout {
   display: grid;
