@@ -8,54 +8,88 @@
     <link rel="icon" type="image/svg+xml" href="/src/assets/icons/book.svg" />
   </head>
   <body>
-    <header class="header">
-      <button id="theme-toggle" class="theme-toggle" type="button">
-        <img id="theme-icon" alt="" width="20" height="20" />
-      </button>
-      <h1>Books Catalogue</h1>
-      <p>Discover your next great read</p>
+    <a class="skip-link" href="#search-input">Skip to search</a>
+
+    <header class="site-header">
+      <div class="container site-header-inner">
+        <a class="brand" href="./">
+          <img src="/src/assets/icons/book.svg" alt="" width="32" height="32" />
+          Books Catalogue
+        </a>
+        <nav class="site-nav" aria-label="Main">
+          <a class="favorites-link" href="#favorites">
+            Favorites <span class="count" data-favorites-count>0</span>
+          </a>
+          <button id="theme-toggle" class="theme-toggle" type="button">
+            <img id="theme-icon" alt="" width="20" height="20" />
+          </button>
+        </nav>
+      </div>
     </header>
 
-    <main class="layout">
-      <section class="catalogue">
-        <form id="search-form" class="search-form">
-          <label for="search-input">Search for a book</label>
+    <main class="container">
+      <section class="intro">
+        <h1>Find your next book</h1>
+        <form id="search-form" class="search-form" role="search">
+          <label for="search-input">Search by title, author or keyword</label>
           <div class="search-row">
             <input
               id="search-input"
               type="search"
-              placeholder="Title, author or keyword"
+              placeholder="Try “The Hobbit”"
               autocomplete="off"
             />
-            <button type="submit">Find</button>
+            <button class="button button-primary" type="submit">Find</button>
           </div>
         </form>
-
-        <div id="author-filter" class="author-filter" hidden>
-          <label for="author-select">Filter by author</label>
-          <select id="author-select"></select>
-        </div>
-
-        <p id="status" class="status" role="status"></p>
-
-        <section id="results" class="results" aria-label="Search results">
-          <article class="book-card">
-            <div class="book-cover no-cover">No cover</div>
-            <div class="book-info">
-              <h3>The Hobbit</h3>
-              <p>J.R.R. Tolkien</p>
-              <p>1937</p>
-              <button type="button">Add to Favorites</button>
-            </div>
-</article>
-        </section>
       </section>
 
-      <aside class="favorites">
-        <h2>Favorites</h2>
-        <div id="favorites-list"></div>
-      </aside>
+      <div class="layout">
+        <section class="catalogue" aria-label="Catalogue">
+          <div class="toolbar">
+            <p id="status" class="status" role="status"></p>
+            <div id="author-filter" class="author-filter" hidden>
+              <label for="author-select">Author</label>
+              <select id="author-select"></select>
+            </div>
+          </div>
+
+          <!-- Shown while the search box is empty. Each spine starts a search -->
+          <div id="shelf" class="shelf-section">
+            <h2>Or take one off the shelf</h2>
+            <div class="shelf">
+              <button type="button" class="spine cloth-0">Ursula K. Le Guin</button>
+              <button type="button" class="spine cloth-3">Astronomy</button>
+              <button type="button" class="spine cloth-2">Sherlock Holmes</button>
+              <button type="button" class="spine cloth-1">Naguib Mahfouz</button>
+              <button type="button" class="spine cloth-4">Dune</button>
+              <button type="button" class="spine cloth-0">Agatha Christie</button>
+              <button type="button" class="spine cloth-3">Olga Tokarczuk</button>
+              <button type="button" class="spine cloth-2">Architecture</button>
+              <button type="button" class="spine cloth-1">Jane Austen</button>
+              <button type="button" class="spine cloth-0">Chess</button>
+              <button type="button" class="spine cloth-4">Stanisław Lem</button>
+              <button type="button" class="spine cloth-2">Poetry</button>
+            </div>
+          </div>
+
+          <div id="results" class="results"></div>
+        </section>
+
+        <aside id="favorites" class="favorites" aria-labelledby="favorites-title">
+          <h2 id="favorites-title" tabindex="-1">
+            Favorites <span class="count" data-favorites-count>0</span>
+          </h2>
+          <div id="favorites-list"></div>
+        </aside>
+      </div>
     </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>Book data and covers from <a href="https://openlibrary.org">Open Library</a>.</p>
+      </div>
+    </footer>
 
     <script type="module" src="/src/main.js"></script>
   </body>
